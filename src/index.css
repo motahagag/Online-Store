@@ -1,6 +1,25 @@
 @import "tailwindcss";
-@import "slick-carousel/slick/slick.css"; 
+@import "slick-carousel/slick/slick.css";
 @import "slick-carousel/slick/slick-theme.css";
+
+/* توافق مع شكل Tailwind v3 (اللي الموقع اتصمم عليه) */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+}
 
 html{
  scroll-behavior: smooth;
@@ -18,12 +37,14 @@ body{
 }
 /* custom classes */
 
+@layer components {
   .btn-primary {
     @apply px-6 py-3 font-semibold text-white transition-all bg-blue-600 rounded-lg hover:bg-blue-700;
   }
   .btn-secondary {
     @apply px-6 py-3 bg-[var(--secondary-color)] text-white rounded-lg font-medium hover:opacity-90 transition-all;
   }
+}
 ::-webkit-scrollbar {
   width: 12px; /* عرض المقبض */
 }

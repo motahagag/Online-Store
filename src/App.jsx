@@ -1,4 +1,8 @@
-import { useState } from 'react'
+import { ADMIN_PATH } from './config';
+import ResetPassword from './Pages/ResetPassword_Page/ResetPassword';
+import VerifyEmail from './Pages/VerifyEmail_Page/VerifyEmail';
+import VisitTracker from './Components/VisitTracker/VisitTracker';
+import NotFound from './Pages/NotFound_Page/NotFound';
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import './index.css'
 import HomePage from './Pages/HomePage/HomePage';
@@ -16,47 +20,41 @@ import Offers from './Pages/Offers_Page/Offers';
 import Dashboard from './Pages/Dashboard/Dashboard';
 import Logout from './Pages/Logout_Page/Logout';
 import Admin from './Pages/Admin_Page/Admin';
+import RequireAuth from './Components/RequireAuth/RequireAuth';
+import ErrorBoundary from './Components/ErrorBoundary/ErrorBoundary';
+import Cart from './Pages/Cart_Page/Cart';
 import ProductDetail_Page from './Pages/ProductDetail_Page/ProductDetail_Page';
 
 
 function App() {
 
-   const [cart, setCart] = useState([]); // السلة هنا
-   
-
-  const addToCart = (product) => {
-     setCart(prev => {
-      const existing = prev.find(item => item.name === product.name);
-      if (existing) {
-        return prev.map(item =>
-          item.name === product.name ? { ...item, quantity: item.quantity + 1 } : item
-        );
-      } else {
-        return [...prev, { ...product, quantity: 1 }];
-      }
-    });
-    
-  }
   return (
     <BrowserRouter>
+      <ErrorBoundary>
+      <VisitTracker />
       <Routes>
-        <Route path='/' element={<HomePage cart={cart}  addToCart={addToCart}/>}/>
-        <Route path='/shop' element={<Shop cart={cart}  addToCart={addToCart}/>}/>
+        <Route path='/' element={<HomePage />}/>
+        <Route path='/shop' element={<Shop />}/>
         <Route path='/categories' element={<CategoriesPage />}/>
         <Route path='/about' element={<About_page/>} />
         <Route path='/contact' element={<Contact />} />
-        <Route path='/Payment' element={<Payment  cart={cart} setCart={setCart} />} />
+        <Route path='/cart' element={<RequireAuth><Cart /></RequireAuth>} />
+        <Route path='/Payment' element={<RequireAuth><Payment /></RequireAuth>} />
         <Route path='/Men' element={<Man />} />
         <Route path='/Women' element={<Women />} />
         <Route path='/Accessories' element={<Accessories />} />
-        <Route path='/Favorite' element={<Favourite  />} />
+        <Route path='/Favorite' element={<RequireAuth><Favourite /></RequireAuth>} />
         <Route path='/Electronics' element={<Electronics />} />
         <Route path='/Offers' element={<Offers />} />
         <Route path='/Dashboard' element={<Dashboard />} />
         <Route path='/Logout' element={<Logout />} />
-        <Route path='/Admin' element={<Admin/>} />
+        <Route path={ADMIN_PATH} element={<Admin/>} />
         <Route path='/ProductDetail' element={<ProductDetail_Page />} />
+        <Route path='/reset-password' element={<ResetPassword />} />
+        <Route path='/verify-email' element={<VerifyEmail />} />
+        <Route path='*' element={<NotFound />} />
       </Routes>
+      </ErrorBoundary>
     </BrowserRouter>
   )
 }

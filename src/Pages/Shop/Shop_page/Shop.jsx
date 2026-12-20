@@ -8,24 +8,9 @@ import Footer from '../../../Components/Footer/Footer'
 import '../../../index.css'
 
 const Shop = () => {
-  const [cart, setCart] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [priceRange, setPriceRange] = useState([0, 500]);
-  const addToCart = (product) => {
-    setCart(prevCart => {
-      const existing = prevCart.find(item => item.id === product.id);
-      if (existing) {
-        // لو المنتج موجود نزود quantity
-        return prevCart.map(item =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
-        );
-      } else {
-        // لو جديد، نضيفه مع quantity=1
-        return [...prevCart, { ...product, quantity: 1 }];
-      }
-    });
-  };
-  
+  const [priceRange, setPriceRange] = useState([0, 5000]);
+
   return (
     <>
     <Header />
@@ -43,7 +28,6 @@ const Shop = () => {
             <ProductGrid 
             selectedCategory={selectedCategory}
             priceRange={priceRange}
-            addToCart={addToCart}
             />
           </div>
     </div>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useI18n } from '../../i18n/useI18n';
 
 // Google Material Icon Component
 const MaterialIcon = ({ name, className }) => (
@@ -8,6 +9,7 @@ const MaterialIcon = ({ name, className }) => (
 );
 
 const ElectronicsCategories = ({ selectedSubcategory, setSelectedSubcategory }) => {
+  const { t } = useI18n();
   const subcategories = [
     { name: 'All', icon: 'grid_view', color: 'bg-gray-100', iconColor: 'text-gray-600' },
     { name: 'Smartphones', icon: 'smartphone', color: 'bg-blue-100', iconColor: 'text-blue-600' },
@@ -19,7 +21,7 @@ const ElectronicsCategories = ({ selectedSubcategory, setSelectedSubcategory }) 
   return (
     <section className="py-12 px-4 bg-[var(--bg-light)]">
       <div className="mx-auto max-w-7xl">
-        <h2 className="mb-6 text-2xl font-bold">Shop by Category</h2>
+        <h2 className="mb-6 text-2xl font-bold">{t("Shop by Category")}</h2>
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {subcategories.map((category, index) => (
@@ -34,7 +36,7 @@ const ElectronicsCategories = ({ selectedSubcategory, setSelectedSubcategory }) 
             >
               <div
                 className={`w-12 h-12 ${category.color} rounded-lg flex items-center justify-center mx-auto mb-3 ${
-                  selectedSubcategory === category.name ? 'bg-white bg-opacity-20' : ''
+                  selectedSubcategory === category.name ? 'bg-white/20' : ''
                 }`}
               >
                 <MaterialIcon
@@ -45,7 +47,7 @@ const ElectronicsCategories = ({ selectedSubcategory, setSelectedSubcategory }) 
                 />
               </div>
 
-              <h3 className="font-semibold text-center">{category.name}</h3>
+              <h3 className="font-semibold text-center">{t(category.name)}</h3>
             </button>
           ))}
         </div>

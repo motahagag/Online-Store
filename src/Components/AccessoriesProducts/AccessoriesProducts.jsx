@@ -1,8 +1,12 @@
-import React, { useState } from "react";
+import React from "react";
 import Slider from 'react-slick';
 import "slick-carousel/slick/slick.css"; 
 import "slick-carousel/slick/slick-theme.css";
 import { HeartIcon,ChevronRightIcon, ChevronLeftIcon } from '@heroicons/react/24/solid';
+import { useCart } from '../../context/useCart';
+import { useProducts } from '../../hooks/useProducts';
+import { useI18n } from '../../i18n/useI18n';
+import { useFavorites } from '../../context/useFavorites';
 
 // مكوّن لأي أيقونة من Google Material Symbols
 const MaterialIcon = ({ name, className }) => (
@@ -11,8 +15,11 @@ const MaterialIcon = ({ name, className }) => (
   </span>
 );
 
-const AccessoriesProducts = ({ addToCart, selectedSubcategory }) => {
-  const allProducts = [
+const AccessoriesProducts = ({ selectedSubcategory }) => {
+  const { t, formatPrice } = useI18n();
+  const { addToCart } = useCart();
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const staticProducts = [
     {id:1, name: 'Summer Sunglasses', price: 59.99, subcategory: 'Sunglasses', image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400' },
     {id:2, name: 'Canvas Backpack', price: 69.99, subcategory: 'Bags', image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400' },
     {id:3, name: 'Leather Watch', price: 149.99, subcategory: 'Watches', image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=400' },
@@ -22,20 +29,13 @@ const AccessoriesProducts = ({ addToCart, selectedSubcategory }) => {
     {id:7, name: 'Silver Bracelet', price: 49.99, subcategory: 'Jewelry', image: 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=400' },
     {id:8, name: 'Smart Watch', price: 249.99, subcategory: 'Watches', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400' }
   ];
+  const { products: apiProducts } = useProducts({ category: 'Accessories' });
+  const allProducts = apiProducts ?? staticProducts;
 
   const filteredProducts = selectedSubcategory === 'All' 
     ? allProducts 
     : allProducts.filter(p => p.subcategory === selectedSubcategory);
 
-  const [favorites, setFavorites] = useState([]);
-  const toggleFavorite = (product) => {
-    const isFav = favorites.some((fav) => fav.id === product.id);
-    if (isFav) {
-      setFavorites(favorites.filter((fav) => fav.id !== product.id));
-    } else {
-      setFavorites([...favorites, product]);
-    }
-  };
 
   // الأسهم للـ Slider
   const NextArrow = ({ onClick }) => (
@@ -86,7 +86,7 @@ const AccessoriesProducts = ({ addToCart, selectedSubcategory }) => {
         
         <Slider {...settings}>
           {filteredProducts.map((product, index) => {
-            const isFav = favorites.some(fav => fav.id === product.id);
+            const isFav = isFavorite(product);
             return (
               <div key={index} className='px-2'>
                 <div className="overflow-hidden transition bg-white shadow-md rounded-xl hover:shadow-xl">
@@ -96,12 +96,12 @@ const AccessoriesProducts = ({ addToCart, selectedSubcategory }) => {
                   <div className="px-4">
                     <p className="text-xs text-[var(--text-light)] mb-1">{product.subcategory}</p>
                     <h3 className="mb-2 text-lg font-semibold">{product.name}</h3>
-                    <p className="text-[var(--primary-color)] text-xl font-bold mb-4">${product.price}</p>
+                    <p className="text-[var(--primary-color)] text-xl font-bold mb-4">{formatPrice(product.price)}</p>
                   <div className='flex items-center justify-between mt-5'>
-                                                      <button onClick={() => addToCart(product)} className="w-full btn-primary px-7 py-3 font-semibold text-white transition-all bg-blue-600 rounded-lg hover:bg-blue-700 hover:opacity-90 transition-all;">Add to Cart</button>
+                                                      <button onClick={() => addToCart(product)} className="w-full btn-primary px-7 py-3 font-semibold text-white transition-all bg-blue-600 rounded-lg hover:bg-blue-700 hover:opacity-90 transition-all;">{t('addToCart')}</button>
                                                          <button
                                                           onClick={() => toggleFavorite(product)}
-                                                          className={` flex items-center justify-center ml-5 w-20 h-20 rounded-full transition ${
+                                                          className={` flex items-center justify-center ms-5 w-20 h-20 rounded-full transition ${
                                                             isFav ? 'bg-pink-100' : 'bg-gray-100 hover:bg-pink-50'
                                                           }`}
                                                         >

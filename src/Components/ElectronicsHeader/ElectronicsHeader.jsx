@@ -1,6 +1,10 @@
 import React from 'react'
+import Icon from '../../Components/Icon/Icon';
+import { Link } from 'react-router-dom';
+import { useI18n } from '../../i18n/useI18n';
 
 const ElectronicsHeader = () => {
+  const { t } = useI18n();
   return (
     <div 
         className="relative py-24 bg-center bg-cover" 
@@ -10,12 +14,12 @@ const ElectronicsHeader = () => {
       >
         <div className="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
           <nav className="flex items-center mb-6 space-x-2 text-sm text-gray-300">
-            <a href="/" className="transition hover:text-white">Home</a>
-            <div className="text-xs icon-chevron-right"></div>
-            <span className="font-medium text-white">Electronics</span>
+            <Link to="/" className="transition hover:text-white">{t("Home")}</Link>
+            <Icon name="chevron-right" className="w-3 h-3" />
+            <span className="font-medium text-white">{t("Electronics")}</span>
           </nav>
-          <h1 className="mb-4 text-5xl font-bold text-white">Electronics Collection</h1>
-          <p className="text-xl text-gray-200">Discover the latest tech innovations</p>
+          <h1 className="mb-4 text-5xl font-bold text-white">{t("Electronics Collection")}</h1>
+          <p className="text-xl text-gray-200">{t("Discover the latest tech innovations")}</p>
         </div>
       </div>
   )

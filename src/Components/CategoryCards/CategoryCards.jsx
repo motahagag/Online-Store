@@ -1,6 +1,13 @@
 import React from 'react'
+import Icon from '../../Components/Icon/Icon';
+import { useI18n } from '../../i18n/useI18n';
+import { useProducts } from '../../hooks/useProducts';
 
 const CategoryCards = ({ selectedCategory, setSelectedCategory }) => {
+  const { t } = useI18n();
+  const { products } = useProducts();
+  // الأعداد الحقيقية من الداتا بيز (لو السيرفر مش شغال بنعرض الأعداد التقريبية)
+  const countFor = (c) => (products ? (c.name === 'All' ? products.length : products.filter((p) => p.category === c.name).length) : c.count);
     const categories = [
       { name: 'All', icon: 'grid-3x3', count: 48, color: 'bg-purple-100', iconColor: 'text-purple-600' },
       { name: 'Men', icon: 'user', count: 12, color: 'bg-blue-100', iconColor: 'text-blue-600' },
@@ -23,15 +30,13 @@ const CategoryCards = ({ selectedCategory, setSelectedCategory }) => {
                 }`}
               >
                 <div className={`w-12 h-12 ${category.color} rounded-lg flex items-center justify-center mx-auto mb-3 ${
-                  selectedCategory === category.name ? 'bg-white bg-opacity-20' : ''
+                  selectedCategory === category.name ? 'bg-white/20' : ''
                 }`}>
-                  <div className={`icon-${category.icon} text-xl ${
-                    selectedCategory === category.name ? 'text-white' : category.iconColor
-                  }`}></div>
+                  <Icon name={category.icon} className={`w-6 h-6 ${ selectedCategory === category.name ? 'text-white' : category.iconColor }`} />
                 </div>
-                <h3 className="mb-1 text-lg font-semibold">{category.name}</h3>
+                <h3 className="mb-1 text-lg font-semibold">{t(category.name)}</h3>
                 <p className={`text-sm ${selectedCategory === category.name ? 'text-white opacity-90' : 'text-[var(--text-light)]'}`}>
-                  {category.count} items
+                  {countFor(category)} {t('items')}
                 </p>
               </button>
             ))}

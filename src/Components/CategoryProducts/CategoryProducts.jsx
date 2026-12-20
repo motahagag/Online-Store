@@ -1,9 +1,16 @@
 import React, { useState } from 'react';
 import { HeartIcon, InformationCircleIcon, ShoppingCartIcon } from '@heroicons/react/24/solid';
 import ProductDetail from '../ProductDetail/ProductDetail';
+import { useCart } from '../../context/useCart';
+import { useProducts } from '../../hooks/useProducts';
+import { useI18n } from '../../i18n/useI18n';
+import { useFavorites } from '../../context/useFavorites';
 
-const CategoryProducts = ({ addToCart, selectedCategory }) => {
-  const products = [
+const CategoryProducts = ({ selectedCategory }) => {
+  const { t, formatPrice } = useI18n();
+  const { addToCart } = useCart();
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const staticProducts = [
     { id: 1, name: 'Classic White Sneakers', price: 89.99, category: 'Men', image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400', sizes: ['S','M','L'], colors: ['White','Black'], description: 'High-quality sneakers made for everyday comfort.' },
     { id: 2, name: 'Leather Crossbody Bag', price: 129.99, category: 'Women', image: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=400', sizes: ['One Size'], colors: ['Brown','Black'], description: 'Stylish leather bag with adjustable strap.' },
     { id: 3, name: 'Wireless Headphones', price: 199.99, category: 'Electronics', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400', sizes: ['One Size'], colors: ['Black','White'], description: 'High-quality wireless headphones with noise cancellation.' },
@@ -13,14 +20,11 @@ const CategoryProducts = ({ addToCart, selectedCategory }) => {
     { id: 7, name: 'Canvas Backpack', price: 69.99, category: 'Accessories', image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400', sizes: ['One Size'], colors: ['Brown','Black'], description: 'Durable canvas backpack with multiple compartments.' },
     { id: 8, name: 'Running Shoes', price: 119.99, category: 'Men', image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400', sizes: ['7','8','9','10','11'], colors: ['Red','Blue','Black'], description: 'Comfortable running shoes for daily workouts.' }
   ];
+  const { products: apiProducts } = useProducts({});
+  const products = apiProducts ?? staticProducts;
 
-  const [favorites, setFavorites] = useState([]);
   const [selectedProduct, setSelectedProduct] = useState(null);
 
-  const toggleFavorite = (product) => {
-    const isFav = favorites.some(fav => fav.id === product.id);
-    setFavorites(isFav ? favorites.filter(fav => fav.id !== product.id) : [...favorites, product]);
-  };
 
   const filteredProducts = selectedCategory === 'All'
     ? products
@@ -40,7 +44,7 @@ const CategoryProducts = ({ addToCart, selectedCategory }) => {
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {filteredProducts.map((product) => {
-            const isFav = favorites.some(fav => fav.id === product.id);
+            const isFav = isFavorite(product);
             return (
               <div key={product.id} className="overflow-hidden transition bg-white shadow-md rounded-xl hover:shadow-xl">
                 <div className="h-64 overflow-hidden">
@@ -54,15 +58,15 @@ const CategoryProducts = ({ addToCart, selectedCategory }) => {
 
                 <div className="flex flex-col gap-3 p-4">
                   <h3 className="text-lg font-semibold">{product.name}</h3>
-                  <p className="text-[var(--primary-color)] text-xl font-bold">${product.price}</p>
+                  <p className="text-[var(--primary-color)] text-xl font-bold">{formatPrice(product.price)}</p>
 
                   <div className="flex items-center gap-3 mt-3">
                     <button
                       onClick={() => addToCart(product)}
                       className="flex-1 px-4 py-2 text-white transition bg-blue-600 rounded-lg hover:bg-blue-700"
                     >
-                      <ShoppingCartIcon className="inline w-5 h-5 mr-1" />
-                      Add to Cart
+                      <ShoppingCartIcon className="inline w-5 h-5 me-1" />
+                      {t('addToCart')}
                     </button>
 
                     <button
@@ -78,7 +82,7 @@ const CategoryProducts = ({ addToCart, selectedCategory }) => {
                     className="flex items-center justify-center w-full gap-2 py-2 mt-2 text-white bg-green-600 rounded-lg hover:bg-blue-700"
                   >
                     <InformationCircleIcon className="w-6 h-6 text-white" />
-                    View Details
+                    {t('viewDetails')}
                   </button>
                 </div>
               </div>
@@ -95,7 +99,7 @@ const CategoryProducts = ({ addToCart, selectedCategory }) => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full overflow-auto bg-white max-w-7xl rounded-xl"
+            className="w-full max-w-7xl max-h-[92dvh] overflow-y-auto bg-white rounded-xl"
           >
             <ProductDetail
               product={selectedProduct}

@@ -7,22 +7,16 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "start": "node index.js"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
-    "firebase": "^12.6.0",
-    "hamo": "^1.0.0-dev.6",
-    "lenis": "^1.3.14",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-icons": "^5.5.0",
     "react-router-dom": "^7.9.5",
     "react-slick": "^0.31.0",
-    "slick-carousel": "^1.8.1",
-    "swiper": "^12.0.3",
-    "tempus": "^1.0.0-dev.15"
+    "slick-carousel": "^1.8.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

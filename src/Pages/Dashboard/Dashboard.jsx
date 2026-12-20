@@ -4,55 +4,36 @@ import AuthModel from '../../Components/AuthModel/AuthModel';
 import DashboardSidebar from '../../Components/DashboardSidebar/DashboardSidebar';
 import DashboardContent from '../../Components/DashboardContent/DashboardContent';
 import Footer from '../../Components/Footer/Footer';
+import { api, auth } from '../../api/client';
+import { useCart } from '../../context/useCart';
 
 
-class ErrorBoundary extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false, error: null };
-  }
-
-  static getDerivedStateFromError(error) {
-    return { hasError: true, error };
-  }
-
-  componentDidCatch(error, errorInfo) {
-    console.error('ErrorBoundary caught an error:', error, errorInfo.componentStack);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-50">
-          <div className="text-center">
-            <h1 className="mb-4 text-2xl font-bold text-gray-900">Something went wrong</h1>
-            <p className="mb-4 text-gray-600">We're sorry, but something unexpected happened.</p>
-            <button onClick={() => window.location.reload()} className="btn-primary">
-              Reload Page
-            </button>
-          </div>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
-}
 const Dashboard = () => {
+    const { clearCart } = useCart();
     const [user, setUser] = React.useState(null);
     const [showAuthModal, setShowAuthModal] = React.useState(false);
     const [activeSection, setActiveSection] = React.useState('overview');
 
     React.useEffect(() => {
-      const savedUser = localStorage.getItem('Shopverse_user');
-      if (savedUser) {
-        setUser(JSON.parse(savedUser));
-      } else {
+      // نتأكد من التوكن مع السيرفر بدل ما نصدّق أي حاجة متخزنة في المتصفح
+      if (!auth.getToken()) {
         setShowAuthModal(true);
+        return;
       }
+      api.me()
+        .then((me) => {
+          auth.save({ token: auth.getToken(), user: me });
+          setUser(me);
+        })
+        .catch(() => {
+          auth.clear();
+          setShowAuthModal(true);
+        });
     }, []);
 
     const handleLogout = () => {
-      localStorage.removeItem('trendshop_user');
+      auth.clear();
+      clearCart();
       setUser(null);
       setShowAuthModal(true);
     };

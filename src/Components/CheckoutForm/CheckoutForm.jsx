@@ -1,6 +1,13 @@
 import React from 'react'
+import { api, auth } from '../../api/client';
+import { useCart } from '../../context/useCart';
+import { useI18n } from '../../i18n/useI18n';
 
 const CheckoutForm = ({ setOrderPlaced }) => {
+    const { cart, clearCart } = useCart();
+    const { t } = useI18n();
+    const [error, setError] = React.useState('');
+    const [submitting, setSubmitting] = React.useState(false);
     const [formData, setFormData] = React.useState({
       email: '',
       firstName: '',
@@ -9,48 +16,58 @@ const CheckoutForm = ({ setOrderPlaced }) => {
       city: '',
       postalCode: '',
       country: '',
-      cardNumber: '',
-      cardName: '',
-      expiryDate: '',
-      cvv: ''
+      phone: ''
     });
     const handleChange = (e) => {
       setFormData({ ...formData, [e.target.name]: e.target.value });
     };
-     const handleSubmit = (e) => {
+     const handleSubmit = async (e) => {
       e.preventDefault();
-      setOrderPlaced(true);
-      window.scrollTo(0, 0);
+      setError('');
+      if (cart.length === 0) {
+        setError(t('cartEmptyError'));
+        return;
+      }
+      if (!auth.getToken()) {
+        setError(t('loginRequired'));
+        return;
+      }
+      setSubmitting(true);
+      try {
+        // نبعت المنتجات والكميات بس. السعر والإجمالي بيتحسبوا في السيرفر.
+        await api.createOrder({
+          shipping: {
+            email: formData.email,
+            firstName: formData.firstName,
+            lastName: formData.lastName,
+            address: formData.address,
+            city: formData.city,
+            postalCode: formData.postalCode,
+            country: formData.country,
+            phone: formData.phone,
+          },
+          paymentMethod: 'CashOnDelivery',
+          items: cart.map((item) => ({ productId: item.id, name: item.name, quantity: item.quantity })),
+        });
+        clearCart();
+        setOrderPlaced(true);
+        window.scrollTo(0, 0);
+      } catch (err) {
+        setError(err.message || t('orderFailed'));
+      } finally {
+        setSubmitting(false);
+      }
     };
-
-    const CreditCard=[
-    {
-    name: "Visa",
-    image: "https://upload.wikimedia.org/wikipedia/commons/4/41/Visa_Logo.png",
-    },
-    {
-    name: "Visa",
-    image: "https://upload.wikimedia.org/wikipedia/commons/0/04/Mastercard-logo.png",
-    },
-    {
-    name: "PayPal",
-    image: "https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg",
-    },
-    {
-    name: "Apple Pay",
-    image: "https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg",
-    }
-    ];
 
   return (
     <div className="p-6 bg-white shadow-md rounded-xl" data-name="checkout-form" data-file="components/CheckoutForm.js">
         <form onSubmit={handleSubmit}>
           <div className="mb-8">
-            <h2 className="mb-4 text-xl font-bold">Contact Information</h2>
+            <h2 className="mb-4 text-xl font-bold">{t('contactInfo')}</h2>
             <input
               type="email"
               name="email"
-              placeholder="Email"
+              placeholder={t('email')}
               value={formData.email}
               onChange={handleChange}
               required
@@ -59,12 +76,12 @@ const CheckoutForm = ({ setOrderPlaced }) => {
           </div>
 
           <div className="mb-8">
-            <h2 className="mb-4 text-xl font-bold">Shipping Address</h2>
+            <h2 className="mb-4 text-xl font-bold">{t('shippingAddress')}</h2>
             <div className="grid grid-cols-1 gap-4 mb-4 md:grid-cols-2">
               <input
                 type="text"
                 name="firstName"
-                placeholder="First Name"
+                placeholder={t('firstName')}
                 value={formData.firstName}
                 onChange={handleChange}
                 required
@@ -73,7 +90,7 @@ const CheckoutForm = ({ setOrderPlaced }) => {
               <input
                 type="text"
                 name="lastName"
-                placeholder="Last Name"
+                placeholder={t('lastName')}
                 value={formData.lastName}
                 onChange={handleChange}
                 required
@@ -83,7 +100,7 @@ const CheckoutForm = ({ setOrderPlaced }) => {
             <input
               type="text"
               name="address"
-              placeholder="Address"
+              placeholder={t('address')}
               value={formData.address}
               onChange={handleChange}
               required
@@ -93,7 +110,7 @@ const CheckoutForm = ({ setOrderPlaced }) => {
               <input
                 type="text"
                 name="city"
-                placeholder="City"
+                placeholder={t('city')}
                 value={formData.city}
                 onChange={handleChange}
                 required
@@ -102,7 +119,7 @@ const CheckoutForm = ({ setOrderPlaced }) => {
               <input
                 type="text"
                 name="postalCode"
-                placeholder="Postal Code"
+                placeholder={t('postalCode')}
                 value={formData.postalCode}
                 onChange={handleChange}
                 required
@@ -111,7 +128,7 @@ const CheckoutForm = ({ setOrderPlaced }) => {
               <input
                 type="text"
                 name="country"
-                placeholder="Country"
+                placeholder={t('country')}
                 value={formData.country}
                 onChange={handleChange}
                 required
@@ -121,59 +138,25 @@ const CheckoutForm = ({ setOrderPlaced }) => {
           </div>
 
           <div className="mb-8">
-            <h2 className="mb-4 text-xl font-bold">Payment Information</h2>
+            <h2 className="mb-4 text-xl font-bold">{t('paymentMethod')}</h2>
             <input
-              type="text"
-              name="cardNumber"
-              placeholder="Card Number"
-              value={formData.cardNumber}
+              type="tel"
+              name="phone"
+              placeholder={t('phone')}
+              value={formData.phone}
               onChange={handleChange}
               required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] mb-4"
+              className="w-full px-4 py-3 mb-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]"
             />
-            <input
-              type="text"
-              name="cardName"
-              placeholder="Name on Card"
-              value={formData.cardName}
-              onChange={handleChange}
-              required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] mb-4"
-            />
-            <div className="grid grid-cols-2 gap-4">
-              <input
-                type="text"
-                name="expiryDate"
-                placeholder="MM/YY"
-                value={formData.expiryDate}
-                onChange={handleChange}
-                required
-                className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]"
-              />
-              <input
-                type="text"
-                name="cvv"
-                placeholder="CVV"
-                value={formData.cvv}
-                onChange={handleChange}
-                required
-                className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]"
-              />
-            </div>
+            <p className="p-4 text-sm text-gray-700 rounded-lg bg-gray-50">
+              {t('codNotice')}
+            </p>
           </div>
-          <div className="flex items-center justify-center gap-4 p-3 mt-6 shadow-sm bg-gray-50 rounded-xl">
-            {CreditCard.map((card) => (
-              <img
-                key={card.name}
-                src={card.image}
-                alt={card.name}
-                className="object-contain w-auto h-8"
-                title={card.name}
-              />
-            ))}
-          </div>
-          <button type="submit" className="w-full py-4 text-lg btn-primary">
-            Complete Order
+          {error && (
+            <p role="alert" className="p-3 mt-6 text-sm text-red-700 bg-red-100 rounded-lg">{error}</p>
+          )}
+          <button type="submit" disabled={submitting} className="w-full py-4 mt-6 text-lg btn-primary disabled:opacity-60">
+            {submitting ? t('sending') : t('completeOrder')}
           </button>
         </form>
       </div>

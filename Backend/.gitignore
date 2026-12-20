@@ -1,0 +1,11 @@
+bin/
+obj/
+*.db
+*.db-shm
+*.db-wal
+wwwroot/
+appsettings.Development.json
+publish/
+appsettings.Production.json
+appsettings.*.local.json
+secrets.json

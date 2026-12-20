@@ -1,6 +1,8 @@
 import React from 'react'
 import { Link } from "react-router-dom";
+import { useI18n } from '../../i18n/useI18n';
 const PrompBanner = () => {
+  const { t } = useI18n();
   return (
      <section 
         className="relative flex items-center justify-center my-16 bg-center bg-cover h-80"
@@ -9,9 +11,9 @@ const PrompBanner = () => {
         data-file="components/PromoBanner.jsx"
       >
         <div className="max-w-3xl px-4 text-center text-white">
-          <h2 className="mb-4 text-5xl font-bold">50% Off Winter Collection</h2>
-          <p className="mb-8 text-xl">Limited time offer on selected items</p>
-          <a href='/Offers' className="btn-secondary px-6 py-3 bg-[var(--secondary-color)] text-white rounded-lg font-medium hover:opacity-90 transition-all">Shop the Sale</a >
+          <h2 className="mb-4 text-5xl font-bold">{t("50% Off Winter Collection")}</h2>
+          <p className="mb-8 text-xl">{t("Limited time offer on selected items")}</p>
+          <Link to="/Offers" className="btn-secondary px-6 py-3 bg-[var(--secondary-color)] text-white rounded-lg font-medium hover:opacity-90 transition-all">{t("Shop the Sale")}</Link>
         </div>
       </section>
   )

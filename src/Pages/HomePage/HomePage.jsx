@@ -8,14 +8,14 @@ import Testimonials from '../../Components/Testimonials/Testimonials'
 import NewsLetters from '../../Components/NewsLetters/NewsLetters'
 import Footer from '../../Components/Footer/Footer'
 import Shop from '../Shop/Shop_page/Shop'
-const HomePage = ({ addToCart }) => {
+const HomePage = () => {
   return (
     <>
     <Header />
           <main>
             <Hero />
             <Categories />
-            <FeaturedProducts addToCart={addToCart} />
+            <FeaturedProducts />
             <PrompBanner />
             <Testimonials />
             <NewsLetters />

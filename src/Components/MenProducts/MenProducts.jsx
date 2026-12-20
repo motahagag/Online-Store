@@ -3,6 +3,10 @@ import Slider from 'react-slick';
 import "slick-carousel/slick/slick.css"; 
 import "slick-carousel/slick/slick-theme.css";
 import { HeartIcon,ChevronRightIcon, ChevronLeftIcon } from '@heroicons/react/24/solid';
+import { useCart } from '../../context/useCart';
+import { useProducts } from '../../hooks/useProducts';
+import { useI18n } from '../../i18n/useI18n';
+import { useFavorites } from '../../context/useFavorites';
 
   const NextArrow = ({ onClick }) => (
   <div
@@ -38,8 +42,11 @@ const settings = {
     ],
   };
 
-const MenProducts = ({addToCart, selectedSubcategory }) => {
-    const allProducts = [
+const MenProducts = ({ selectedSubcategory }) => {
+  const { t, formatPrice } = useI18n();
+  const { addToCart } = useCart();
+  const { isFavorite, toggleFavorite } = useFavorites();
+    const staticProducts = [
       { id: 1,  name: 'Classic White Sneakers', price: 89.99, subcategory: 'Shoes', image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400' },
       { id: 2, name: 'Casual Denim Jacket', price: 79.99, subcategory: 'Clothing', image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400' },
       { id: 3,name: 'Running Shoes', price: 119.99, subcategory: 'Shoes', image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400' },
@@ -49,16 +56,9 @@ const MenProducts = ({addToCart, selectedSubcategory }) => {
       { id: 7,name: 'Leather Belt', price: 39.99, subcategory: 'Accessories', image: 'https://plus.unsplash.com/premium_photo-1759432614669-7a70d8a763fa?w=400&auto=format&fit=crop'},
       { id: 8,name: 'Polo Shirt', price: 49.99, subcategory: 'Clothing', image: 'https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?w=400' }
     ];
+  const { products: apiProducts } = useProducts({ category: 'Men' });
+  const allProducts = apiProducts ?? staticProducts;
     const filteredProducts = selectedSubcategory === 'All' ? allProducts : allProducts.filter(p => p.subcategory === selectedSubcategory);
-    const [favorites, setFavorites] = React.useState([]);
-      const toggleFavorite = (product) => {
-        const isFav = favorites.some(fav => fav.id === product.id);
-        if (isFav) {
-          setFavorites(favorites.filter(fav => fav.id !== product.id));
-        } else {
-          setFavorites([...favorites, product]);
-        }
-      };
     
   return (
     <section className="px-4 py-16" data-name="men-products" data-file="components/MenProducts.js">
@@ -74,7 +74,7 @@ const MenProducts = ({addToCart, selectedSubcategory }) => {
           <Slider {...settings}>
             
             {filteredProducts.map((product, index) =>{
-              const isFav= favorites.some(fav => fav.id === product.id);
+              const isFav = isFavorite(product);
               return(
             <div key={index} className='px-2' >
               <div  className="overflow-hidden transition bg-white shadow-md rounded-xl hover:shadow-xl">
@@ -84,12 +84,12 @@ const MenProducts = ({addToCart, selectedSubcategory }) => {
                 <div className="p-4">
                   <p className="text-xs text-[var(--text-light)] mb-1">{product.subcategory}</p>
                   <h3 className="mb-2 text-lg font-semibold">{product.name}</h3>
-                  <p className="text-[var(--primary-color)] text-xl font-bold mb-4">${product.price}</p>
+                  <p className="text-[var(--primary-color)] text-xl font-bold mb-4">{formatPrice(product.price)}</p>
                   <div className='flex items-center justify-between mt-5'>
-                  <button onClick={() => addToCart(product)} className="w-full btn-primary px-7 py-3 font-semibold text-white transition-all bg-blue-600 rounded-lg hover:bg-blue-700 hover:opacity-90 transition-all;">Add to Cart</button>
+                  <button onClick={() => addToCart(product)} className="w-full btn-primary px-7 py-3 font-semibold text-white transition-all bg-blue-600 rounded-lg hover:bg-blue-700 hover:opacity-90 transition-all;">{t('addToCart')}</button>
                      <button
                       onClick={() => toggleFavorite(product)}
-                      className={` flex items-center justify-center ml-5 w-20 h-20 rounded-full transition ${
+                      className={` flex items-center justify-center ms-5 w-20 h-20 rounded-full transition ${
                         isFav ? 'bg-pink-100' : 'bg-gray-100 hover:bg-pink-50'
                       }`}
                     >

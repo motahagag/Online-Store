@@ -1,8 +1,11 @@
 import React from "react";
 import { ShoppingBagIcon } from "@heroicons/react/24/solid";
 import { FaFacebookF, FaTwitter, FaInstagram } from "react-icons/fa";
+import { Link } from 'react-router-dom';
+import { useI18n } from '../../i18n/useI18n';
 
 const Footer = () => {
+  const { t } = useI18n();
   return (
     <footer className="px-6 mt-10 text-white bg-gray-900 border-t border-gray-800 py-14">
       <div className="mx-auto max-w-7xl">
@@ -20,38 +23,37 @@ const Footer = () => {
             </div>
 
             <p className="leading-6 text-gray-400">
-              Your one-stop destination for fashion, electronics, and lifestyle products.  
-              Shop smart. Shop fast. Shop with confidence.
+              {t('footerAbout')}
             </p>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h3 className="mb-4 text-xl font-bold">Quick Links</h3>
+            <h3 className="mb-4 text-xl font-bold">{t('quickLinks')}</h3>
             <ul className="space-y-2 text-gray-400">
-              <li><a href="/" className="transition hover:text-white">Home</a></li>
-              <li><a href="/shop" className="transition hover:text-white">Shop</a></li>
-              <li><a href="/categories" className="transition hover:text-white">Categories</a></li>
-              <li><a href="/about" className="transition hover:text-white">About Us</a></li>
+              <li><Link to="/" className="transition hover:text-white">{t('home')}</Link></li>
+              <li><Link to="/shop" className="transition hover:text-white">{t('shop')}</Link></li>
+              <li><Link to="/categories" className="transition hover:text-white">{t('categories')}</Link></li>
+              <li><Link to="/about" className="transition hover:text-white">{t('aboutUs')}</Link></li>
             </ul>
           </div>
 
           {/* Customer Service */}
           <div>
-            <h3 className="mb-4 text-xl font-bold">Customer Service</h3>
+            <h3 className="mb-4 text-xl font-bold">{t('customerService')}</h3>
             <ul className="space-y-2 text-gray-400">
-              <li><a href="/contact" className="transition hover:text-white">Contact Us</a></li>
-              <li><a href="#" className="transition hover:text-white">Shipping Info</a></li>
-              <li><a href="#" className="transition hover:text-white">Returns</a></li>
-              <li><a href="#" className="transition hover:text-white">FAQ</a></li>
+              <li><Link to="/contact" className="transition hover:text-white">{t('contactUs')}</Link></li>
+              <li><a href="#" className="transition hover:text-white">{t('shippingInfo')}</a></li>
+              <li><a href="#" className="transition hover:text-white">{t('returns')}</a></li>
+              <li><a href="#" className="transition hover:text-white">{t('faq')}</a></li>
             </ul>
           </div>
 
           {/* Social Links */}
           <div>
-            <h3 className="mb-4 text-xl font-bold">Follow Us</h3>
+            <h3 className="mb-4 text-xl font-bold">{t('followUs')}</h3>
 
-            <div className="flex space-x-4">
+            <div className="flex gap-4">
 
               <a
                 href="https://www.facebook.com/profile.php?id=61583432050831"
@@ -81,7 +83,7 @@ const Footer = () => {
 
         {/* Bottom Text */}
         <div className="pt-6 mt-10 text-sm text-center text-gray-500 border-t border-gray-800">
-          <p>&copy; 2025 ShopVerse. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} ShopVerse. {t('rights')}</p>
         </div>
 
       </div>
